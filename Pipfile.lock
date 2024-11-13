@@ -1,11 +1,13 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "d6ad4e5f4236578620ebdd4c161bae3018a8ce50a37de644b290239bbbff67e4"
+            "sha256": "72d023e0857154deb33ea18645dc514555632119bffc67219be1a43ed3c71e41"
         },
         "pipfile-spec": 6,
         "requires": {
-            "python_version": "3.13"
+            "googletrans": "*",
+            "opencc-python-reimplemented": "*",
+            "python_version": "3.12"
         },
         "sources": [
             {
