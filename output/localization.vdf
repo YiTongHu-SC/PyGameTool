@@ -1,0 +1,53 @@
+"lang"
+{
+    "schinese"
+    {
+        "Tokens"
+        {
+            "FIRST_UNLOCK_LAND" "新的开始"
+            "FIRST_UNLOCK_LAND_DESC" "可以扩大农场啦"
+            "NEWB" "新手"
+            "NEWB_DESC" "拥有1000金币"
+        }
+    }
+    "tchinese"
+    {
+        "Tokens"
+        {
+            "FIRST_UNLOCK_LAND" "新的開始"
+            "FIRST_UNLOCK_LAND_DESC" "可以擴大農場啦"
+            "NEWB" "新手"
+            "NEWB_DESC" "擁有 1000 金幣"
+        }
+    }
+    "english"
+    {
+        "Tokens"
+        {
+            "FIRST_UNLOCK_LAND" "A new beginning"
+            "FIRST_UNLOCK_LAND_DESC" "You can expand the farm now"
+            "NEWB" "Newbie"
+            "NEWB_DESC" "Have 1000 gold coins"
+        }
+    }
+    "korean"
+    {
+        "Tokens"
+        {
+            "FIRST_UNLOCK_LAND" "새로운 시작"
+            "FIRST_UNLOCK_LAND_DESC" "이제 농장을 확장할 수 있습니다"
+            "NEWB" "새내기"
+            "NEWB_DESC" "1000개의 금화를 가지고 있습니다"
+        }
+    }
+    "japanese"
+    {
+        "Tokens"
+        {
+            "FIRST_UNLOCK_LAND" "新しい始まり"
+            "FIRST_UNLOCK_LAND_DESC" "農場を拡大できますよ"
+            "NEWB" "初心者"
+            "NEWB_DESC" "1000 ゴールドコインを持っています"
+        }
+    }
+}
