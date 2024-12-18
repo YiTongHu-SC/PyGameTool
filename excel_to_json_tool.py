@@ -3,8 +3,12 @@ import pandas as pd
 
 # 将xlsx数据格式转化为json，用于Unity类的实体化
 
-read_file_path = "F:/Projects/RaccoonProto2/Assets/Resources/Data/Excel"
-out_file_path = "F:/Projects/RaccoonProto2/Assets/Resources/Data/GameSheets"
+project_root = os.path.join(
+    "F:\\", "Projects", "RaccoonProto2", "Assets", "Resources", "Data"
+)
+read_file_path = os.path.join(project_root, "Excel")
+out_file_path = os.path.join(project_root, "GameSheets")
+
 ignores = ["小浣熊-设计表.xlsx"]
 header = 0
 skip = [1]
