@@ -1,19 +1,21 @@
 import os
 import pandas as pd
+import configparser
 
 # 将xlsx数据格式转化为json，用于Unity类的实体化
+config = configparser.ConfigParser()
+config.read("config\\config.ini", encoding="utf-8")
 
-project_root = os.path.join(
-    "F:\\", "Projects", "RaccoonProto2", "Assets", "Resources", "Data"
-)
-read_file_path = os.path.join(project_root, "Excel")
-out_file_path = os.path.join(project_root, "GameSheets")
+project_root = config.get("path", "project_root")
+read_file_path = os.path.join(project_root, config.get("path", "read_file_dir"))
+out_file_path = os.path.join(project_root, config.get("path", "out_file_dir"))
 
-ignores = ["小浣熊-设计表.xlsx"]
+ignores = config.get("file", "ignores").split(",")
 header = 0
 skip = [1]
-out_file_end = ".txt"
-read_file_end = ".xlsx"
+read_file_end = config.get("file", "read_file_end")
+out_file_end = config.get("file", "out_file_end")
+
 
 for root, dirs, files in os.walk(read_file_path):
     for file in files:

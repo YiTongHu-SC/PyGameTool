@@ -9,6 +9,7 @@ opencc-python-reimplemented = "*"
 google-trans_new = "*"
 excel2json-3 = "*"
 openpyxl = "*"
+configparser = "*"
 
 [dev-packages]
 
