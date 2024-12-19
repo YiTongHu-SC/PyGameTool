@@ -36,7 +36,7 @@ for root, dirs, files in os.walk(read_file_path):
             dtype=dtype,
             na_filter=False,
         )
-        json_str = df.to_json(orient="records", force_ascii=False)
+        json_str = df.to_json(orient="split", force_ascii=False, indent=4)
         class_name = file.removesuffix(read_file_end)
         json_str = "{" + '"' + class_name + '"' + ":" + json_str + "}"
         out_file_name = file.replace(".xlsx", out_file_end)
