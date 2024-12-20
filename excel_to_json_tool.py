@@ -11,11 +11,12 @@ read_file_path = os.path.join(project_root, config.get("path", "read_file_dir"))
 out_file_path = os.path.join(project_root, config.get("path", "out_file_dir"))
 
 ignores = config.get("file", "ignores").split(",")
+filter_files = config.get("file", "filter_files").split(",")
 header = 0
 skip = [1]
 read_file_end = config.get("file", "read_file_end")
 out_file_end = config.get("file", "out_file_end")
-
+is_filter = eval(config.get("file", "is_filter").capitalize())
 
 for root, dirs, files in os.walk(read_file_path):
     for file in files:
@@ -25,6 +26,9 @@ for root, dirs, files in os.walk(read_file_path):
             continue
         if file in ignores:
             continue
+        if is_filter:
+            if(file not in filter_files):
+                continue
         read_file_name = os.path.join(read_file_path, file)
         dtype_info = pd.read_excel(read_file_name, header=None, skiprows=1, nrows=1)
         dtype = {col: eval(dtype_info[i][0]) for i, col in enumerate(dtype_info)}
