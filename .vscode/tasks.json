@@ -1,0 +1,23 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Run Python with Args",
+            "type": "shell",
+            "command": "python",
+            "args": [
+                "${file}",
+                "-s",
+                "${workspaceFolder}/PyLocalization/test.json",
+                "-o",
+                "${workspaceFolder}/output/locales",
+                "--config",
+                "${workspaceFolder}/PyLocalization/doubao_config.yaml"
+            ],
+            "group": "test",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            }
+        }
+    ]
+}
