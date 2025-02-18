@@ -43,47 +43,67 @@ class LocalizationConfig:
             json.dump(self.translation_cache, f, ensure_ascii=False)
 
 
-class Translator:
+class BaseTranslator:
     def __init__(self, config: LocalizationConfig):
-        self.base_url = config.get_config("base_url")  # 豆包API端点
+        self.config = config
+        self.base_url = config.get_config("base_url")
         self.api_key = config.get_config("api_key")
-        self.model = config.get_config("model")  # 默认模型版本
-        self.rate_limit = config.get_config("rate_limit", 3)  # 根据豆包API限制调整
-        self.default_style = config.get_config("translation_style", "formal")
+        self.model = config.get_config("model")
+        self.rate_limit = config.get_config("rate_limit", 3)  # 限制API请求频率
+        self.temperature = config.get_config("temperature", 0.1)
+        self.max_tokens = config.get_config("max_tokens", 1024)
+        self.default_style = config.get_config(
+            "translation_style", "formal"
+        )  # 默认风格
         self.last_request = 0
-        self.client = Ark(base_url=self.base_url, api_key=self.api_key)
+        pass
 
     def _generate_hash_key(self, text: str, target_lang: str, style: str) -> str:
         return hashlib.md5(f"{text}_{target_lang}_{style}".encode()).hexdigest()
 
+    def translate_text(self, text: str, target_lang: str, style: str) -> str:
+        # 限流控制
+        elapsed = time.time() - self.last_request
+        if elapsed < 1 / self.rate_limit:
+            sleep(1 / self.rate_limit - elapsed)
+        pass
+
+
+class DoubaoTranslator(BaseTranslator):
+    """
+    豆包大模型
+    """
+
+    def __init__(self, config: LocalizationConfig):
+        super().__init__(config)
+        self.client = Ark(base_url=self.base_url, api_key=self.api_key)
+
     def translate_text(self, text: str, target_lang: str, style: str = None) -> str:
+        super().translate_text(text, target_lang, style)
         payload = {
             "model": self.model,
             "messages": [
                 {
                     "role": "user",
-                    "content": f"你是一名专业游戏本地化翻译员，仅将以下文本翻译为{target_lang}（{style}风格），输出无额外内容，限定游戏场景，只需要一个候选: {text}",
+                    "content": f"你是一名专业游戏本地化翻译员，仅将以下文本直接翻译为{target_lang}，输出无额外内容，限定游戏场景，只输出一个候选: {text}",
                 }
             ],
-            "temperature": 0.3,
-            "max_tokens": 2000,
+            "temperature": self.temperature,
+            "max_tokens": self.max_tokens,
             "translation_config": {
                 "formal_level": style or self.default_style,
                 "domain": "software",
             },
         }
 
-        # 限流控制
-        elapsed = time.time() - self.last_request
-        if elapsed < 1 / self.rate_limit:
-            sleep(1 / self.rate_limit - elapsed)
-
         try:
             completion = self.client.chat.completions.create(
                 model=payload["model"],
                 messages=payload["messages"],
-                # 免费开启推理会话应用层加密，访问 https://www.volcengine.com/docs/82379/1389905 了解更多
-                # extra_headers={"x-is-encrypted": "true"},
+                # 开启推理会话应用层加密，访问 https://www.volcengine.com/docs/82379/1389905 了解更多
+                extra_headers={"x-is-encrypted": "true"},
+                max_tokens=payload["max_tokens"],
+                temperature=payload["temperature"],
             )
             self.last_request = time.time()
 
@@ -97,13 +117,26 @@ class Translator:
             print(f"Translation failed: {str(e)}")
 
         self.last_request = time.time()
-        return text  # 失败时返回原文
+        return ""  # 失败时返回原文
+
+
+class TranslatorFactory:
+    @staticmethod
+    def create_translator(config: LocalizationConfig) -> BaseTranslator:
+        model_type = config.get_config("model_type", "Doubao")
+
+        translators = {"Doubao": DoubaoTranslator}
+
+        if model_type not in translators:
+            raise ValueError(f"Unsupported model type: {model_type}")
+
+        return translators[model_type](config)
 
 
 class LocalizationProcessor:
     def __init__(self, config: LocalizationConfig):
         self.config = config
-        self.translator = Translator(config)
+        self.translator = TranslatorFactory.create_translator(config)
 
     def _process_value(self, value, target_lang: str, style: str):
         if isinstance(value, dict):
@@ -118,7 +151,8 @@ class LocalizationProcessor:
                 return self.config.translation_cache[cache_key]
 
             translated = self.translator.translate_text(value, target_lang, style)
-            self.config.translation_cache[cache_key] = translated
+            if not translated:
+                self.config.translation_cache[cache_key] = translated
             return translated
         return value
 
@@ -156,7 +190,7 @@ def main():
             source_path=args.source,
             target_langs=config.get_config("default_languages"),
             output_dir=args.output,
-            style=args.style,
+            style=config.get_config("translation_style", "formal"),
         )
     finally:
         config.save_cache()
