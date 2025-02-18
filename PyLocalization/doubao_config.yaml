@@ -1,0 +1,13 @@
+model_type: Doubao
+model: ep-20250218152350-4gk6m
+base_url: https://ark.cn-beijing.volces.com/api/v3
+api_key: 9a100ae9-7923-44d0-8588-5b52fb21357b
+translation_style: formal
+cache_path: output/locales/translations.cache
+rate_limit: 3
+temperature: 0.1
+max_tokens: 1024
+default_languages:
+  - en
+  - fr
+  - es
